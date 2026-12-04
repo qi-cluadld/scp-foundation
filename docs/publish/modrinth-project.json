@@ -4,7 +4,7 @@
   "categories": ["adventure", "mobs", "worldgen", "equipment"],
   "client_side": "required",
   "server_side": "required",
-  "license_id": "GPL-3.0",
+  "license_id": "GPL-3.0-only",
   "source_url": "https://github.com/qi-cluadld/scp-foundation",
   "issues_url": "https://github.com/qi-cluadld/scp-foundation/issues",
   "game_versions": ["1.20.1"],

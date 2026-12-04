@@ -3,6 +3,23 @@
 这个目录是 SCP Foundation 0.1.2 的发布素材。三个平台都需要**账号登录后在网页上提交**，
 这里把能提前准备的都准备好了：成品 jar、图标、各平台正文/简介、填写清单。
 
+## 当前发布状态（0.1.2）
+
+| 平台 | 状态 |
+| --- | --- |
+| Modrinth | **已提交审核**：project id `UdxgYBfz`，slug `scpfoundation`，版本 `9vnShsb0`（0.1.2，jar SHA1 与本地一致），图标已上传。审核通过后公开地址：<https://modrinth.com/mod/scpfoundation>（审核前会 404） |
+| BBSMC | 待提交，文案见 `bbsmc-intro.md` |
+| MC百科 | 待提交，正文见 `mcmod-body.md` |
+
+Modrinth 发布脚本（已实测）：`tools/publish-modrinth.py`，需要 `MODRINTH_TOKEN`
+（scope：PROJECT_CREATE、PROJECT_WRITE、VERSION_CREATE；不需要 USER_READ）。
+
+```powershell
+$env:MODRINTH_TOKEN = 'mrp_...'
+python tools/publish-modrinth.py            # 发布 0.1.2
+python tools/publish-modrinth.py --version 0.1.3
+```
+
 ## 文件
 
 | 文件 | 用途 |
@@ -42,23 +59,14 @@
 
 ## 平台 3：Modrinth（modrinth.com）
 
-Modrinth 有公开 API，可以用脚本提交（也给出网页手工流程）：
+Modrinth 已经提交完成了（见上方状态表）。以后发新版本：
 
-1. 新建项目 slug 用 **`scpfoundation`**（`scp-foundation` 已被其它模组占用）；
-2. 标题 `SCP Foundation`，summary 用 `modrinth-summary.txt`，正文用 `modrinth-description.md`；
-3. 分类：adventure / mobs / worldgen / equipment；加载器：Forge；版本：1.20.1；
-4. 许可：GPL-3.0；源码/问题链接指向本仓库；
-5. 图标和截图需要**在网页的项目设置里上传**（Modrinth API 不能传图标）；
-6. 上传版本 0.1.2（jar），version type 选 release，changelog 用 `release-notes-0.1.2.md`。
+1. 打包新 jar（`gradlew build`），把新的 `release-notes-x.y.z.md` 放进本目录；
+2. `$env:MODRINTH_TOKEN = 'mrp_...'`，然后跑 `python tools/publish-modrinth.py --version x.y.z`。
 
-自动化（需要把 Modrinth 个人 token 放进环境变量）：
-
-```powershell
-$env:MODRINTH_TOKEN = '...'
-./tools/publish-modrinth.ps1
-```
-
-脚本会：检查/创建项目 → 上传版本 → 打印项目地址。图标和截图仍需网页补传。
+手工流程（备用）：新建项目 slug 用 **`scpfoundation`**（`scp-foundation` 已被别人占用）；
+分类 adventure / mobs / worldgen；Forge + 1.20.1；许可 GPL-3.0-only。
+图标已随项目创建一起上传（`icon-512.png`）。
 
 ## 三个平台通用
 
