@@ -38,5 +38,7 @@
   "message.scpfoundation.scan_anomalies": "附近 %s 格内异常实体：%s",
   "message.scpfoundation.scan_clear": "范围内无异常。",
   "message.scpfoundation.scan_in_backrooms": "警告：你正身处后室内部。",
-  "message.scpfoundation.pod_opened": "一处收容舱已开启。"
+  "message.scpfoundation.pod_opened": "一处收容舱已开启。",
+  "message.scpfoundation.squad_standby": "队伍已待命：进入后室时会随你一起进去。",
+  "message.scpfoundation.squad_reinforce": "先遣队失联，Epsilon-11 增援已抵达后室。"
 }

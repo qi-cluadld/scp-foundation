@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 — the squad survives the Backrooms
+
+- **Fixed**: the dispatched squad vanished the moment it entered a Backrooms level. Cause: The
+  Backrooms' `SpawnGuard` sweeps every mob inside its dimensions that is not one of its own, and
+  it discarded our guards and Nine-Tailed Fox operatives. The Backrooms 1.3.1 now honours the
+  `thebackrooms:visitor` tag; SCP Foundation tags every guard, operative and SCP-173 with it, and
+  the tag lives in NBT so it survives the dimension change.
+- **Changed dispatch flow**: the squad now waits with the player ("队伍已待命") and follows them
+  through the rift when they enter the Backrooms, instead of being teleported into a level the
+  player was not in. If the original squad cannot be found on arrival, a fresh Epsilon-11 team is
+  deployed as reinforcements.
+- Cross-dimension teleport is now covered by the headless self-test (a tagged guard is moved to
+  the Nether and must still be alive and tagged afterwards).
+
 ## 0.1.0 — first drop
 
 The Foundation opens a field office in the overworld.

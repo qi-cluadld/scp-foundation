@@ -57,6 +57,7 @@ public final class ScpFoundation {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ScpClient.bind(modBus));
 
         MinecraftForge.EVENT_BUS.addListener(ScpCommands::register);
+        MinecraftForge.EVENT_BUS.register(new com.scpfoundation.common.faction.BreachEvents());
         if (ScpSelfTest.enabled()) {
             MinecraftForge.EVENT_BUS.register(new ScpSelfTest());
             LOGGER.info("SCP Foundation self-test armed.");

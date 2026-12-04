@@ -15,32 +15,34 @@ import com.scpfoundation.common.entity.FoundationPersonnel;
 import com.scpfoundation.common.entity.MtfOperative;
 import com.scpfoundation.common.entity.ModEntities;
 import com.scpfoundation.common.item.ModItems;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Containment dispatch.
  *
  * <p>Using a Foundation terminal with a Level 4+ card sends out a mixed team: site security plus a
- * Nine-Tailed Fox element. If the Backrooms mod is installed the team walks through the first
- * Backrooms level it can find. If it is not installed the team simply patrols, which is exactly
- * the "works without the mod" behaviour the Foundation promised.</p>
+ * Nine-Tailed Fox element.</p>
+ *
+ * <p>How the Backrooms entry works: the squad is spawned next to the player, tagged as both a
+ * visitor (so The Backrooms' SpawnGuard leaves it alone) and a breach team. When the player
+ * crosses into a Backrooms level, {@link BreachEvents} brings the squad across with them. The old
+ * behaviour - teleporting the squad into a level the player was not in - left them standing in
+ * unloaded chunks, which players correctly read as "the squad disappeared".</p>
  */
 public final class Dispatch {
     public static final int GUARDS = 3;
     public static final int OPERATIVES = 3;
-    private static final int BACKROOMS_INSERT_DELAY = 80;
+    /** Marks the personnel spawned by a terminal, so the breach handler can find them again. */
+    public static final String SQUAD_TAG = "scpfoundation:breach_team";
 
     public static void handleTerminal(Player player, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -58,18 +60,7 @@ public final class Dispatch {
                 "message.scpfoundation.squad_deployed", GUARDS, OPERATIVES), true);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.7F, 1.3F);
 
-        for (int i = 0; i < GUARDS; i++) {
-            FoundationGuard guard = ModEntities.FOUNDATION_GUARD.get().create(serverLevel);
-            if (guard != null) {
-                spawnAround(serverLevel, guard, player);
-            }
-        }
-        for (int i = 0; i < OPERATIVES; i++) {
-            MtfOperative operative = ModEntities.MTF_OPERATIVE.get().create(serverLevel);
-            if (operative != null) {
-                spawnAround(serverLevel, operative, player);
-            }
-        }
+        spawnSquad(serverLevel, player);
 
         ServerLevel backrooms = BackroomsCompat.isLoaded()
                 ? BackroomsCompat.findAnyLevel(serverLevel.getServer())
@@ -85,45 +76,31 @@ public final class Dispatch {
                     serverLevel.dimension().location().toString()), false);
             return;
         }
-
-        MinecraftServer server = serverLevel.getServer();
-        server.tell(new TickTask(server.getTickCount() + BACKROOMS_INSERT_DELAY,
-                () -> sendSquadToBackrooms(serverLevel, backrooms, player)));
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            BreachEvents.arm(serverPlayer);
+        }
+        player.displayClientMessage(Component.translatable(
+                "message.scpfoundation.squad_standby"), false);
     }
 
-    private static void sendSquadToBackrooms(ServerLevel from, ServerLevel backrooms, Player player) {
-        List<FoundationPersonnel> squad = from.getEntitiesOfClass(FoundationPersonnel.class,
-                player.getBoundingBox().inflate(32.0D), member -> member.isAlive());
-        if (squad.isEmpty()) {
-            return;
-        }
-        BlockPos landing = safeLanding(backrooms);
-        for (FoundationPersonnel member : squad) {
-            member.stopRiding();
-            member.teleportTo(backrooms, landing.getX() + 0.5D, landing.getY() + 0.5D,
-                    landing.getZ() + 0.5D, java.util.EnumSet.noneOf(RelativeMovement.class),
-                    member.getYRot(), member.getXRot());
-        }
-        player.sendSystemMessage(Component.translatable("message.scpfoundation.squad_backrooms",
-                backrooms.dimension().location().toString()).withStyle(ChatFormatting.GOLD));
-        backrooms.playSound(null, landing, SoundEvents.ENDERMAN_TELEPORT,
-                SoundSource.PLAYERS, 1.0F, 0.8F);
-    }
-
-    /** First floor with two blocks of air above it, around the level spawn. */
-    private static BlockPos safeLanding(ServerLevel level) {
-        BlockPos spawn = level.getSharedSpawnPos();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(spawn.getX(),
-                level.getMinBuildHeight() + 1, spawn.getZ());
-        for (int y = level.getMinBuildHeight() + 1; y < level.getMaxBuildHeight() - 3; y++) {
-            cursor.setY(y);
-            if (level.getBlockState(cursor).isSolid()
-                    && level.getBlockState(cursor.above()).isAir()
-                    && level.getBlockState(cursor.above(2)).isAir()) {
-                return cursor.above().immutable();
+    /** Spawns one guard element and one Nine-Tailed Fox element around the player. */
+    public static List<FoundationPersonnel> spawnSquad(ServerLevel level, Player player) {
+        List<FoundationPersonnel> squad = new ArrayList<>();
+        for (int i = 0; i < GUARDS; i++) {
+            FoundationGuard guard = ModEntities.FOUNDATION_GUARD.get().create(level);
+            if (guard != null) {
+                spawnAround(level, guard, player);
+                squad.add(guard);
             }
         }
-        return new BlockPos(spawn.getX(), 64, spawn.getZ());
+        for (int i = 0; i < OPERATIVES; i++) {
+            MtfOperative operative = ModEntities.MTF_OPERATIVE.get().create(level);
+            if (operative != null) {
+                spawnAround(level, operative, player);
+                squad.add(operative);
+            }
+        }
+        return squad;
     }
 
     private static void spawnAround(ServerLevel level, FoundationPersonnel member, Player player) {
@@ -133,6 +110,8 @@ public final class Dispatch {
                 player.getZ() + Math.sin(angle) * radius,
                 level.random.nextFloat() * 360.0F, 0.0F);
         member.setPersistenceRequired();
+        member.addTag(SQUAD_TAG);
+        member.addTag(BackroomsCompat.VISITOR_TAG);
         level.addFreshEntity(member);
     }
 

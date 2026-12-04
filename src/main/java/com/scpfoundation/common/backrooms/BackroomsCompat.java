@@ -9,6 +9,7 @@
 
 package com.scpfoundation.common.backrooms;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -29,11 +30,21 @@ import net.minecraftforge.registries.ForgeRegistries;
  *     <li>are its blocks really registered (a second, independent proof that the jar is present).</li>
  * </ol>
  *
+ * <p>The same class also carries the two cross-mod conventions both sides agree on:</p>
+ * <ul>
+ *     <li>{@link #VISITOR_TAG} - entity tag that tells the Backrooms mod not to sweep our mobs
+ *         out of its levels. It is stored in entity NBT, so it survives dimension changes.</li>
+ *     <li>{@link #SQUAD_TAG} lives on the dispatch side ({@code Dispatch.SQUAD_TAG}).</li>
+ * </ul>
+ *
  * <p>Because of that, SCP Foundation runs fine on its own: every site, squad and card still
  * works, there is just nowhere for the squads to deploy <em>into</em>.</p>
  */
 public final class BackroomsCompat {
     public static final String BACKROOMS_MOD_ID = "thebackrooms";
+    /** Opt-in tag recognised by The Backrooms' SpawnGuard: visitors are never swept out. */
+    public static final String VISITOR_TAG = "thebackrooms:visitor";
+
     private static final ResourceLocation KNOWN_BLOCK =
             new ResourceLocation(BACKROOMS_MOD_ID, "yellow_wallpaper");
 
@@ -49,7 +60,12 @@ public final class BackroomsCompat {
 
     /** Detection #2: the dimension namespace tells us which level we are in, without touching its code. */
     public static boolean isBackrooms(Level level) {
-        return BACKROOMS_MOD_ID.equals(level.dimension().location().getNamespace());
+        return isBackrooms(level.dimension());
+    }
+
+    /** Same detection from a raw dimension key, used by dimension-change events. */
+    public static boolean isBackrooms(ResourceKey<Level> dimension) {
+        return BACKROOMS_MOD_ID.equals(dimension.location().getNamespace());
     }
 
     /** The first Backrooms level the server has loaded, or {@code null} when the mod is absent. */

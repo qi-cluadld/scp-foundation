@@ -39,6 +39,7 @@ public class Scp173 extends Monster {
     public Scp173(EntityType<? extends Scp173> type, Level level) {
         super(type, level);
         this.xpReward = 40;
+        this.addTag(com.scpfoundation.common.backrooms.BackroomsCompat.VISITOR_TAG);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

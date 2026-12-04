@@ -9,6 +9,7 @@
 
 package com.scpfoundation.common.entity;
 
+import com.scpfoundation.common.backrooms.BackroomsCompat;
 import com.scpfoundation.common.faction.Clearance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -39,6 +40,8 @@ public abstract class FoundationPersonnel extends PathfinderMob implements Salut
         super(type, level);
         this.xpReward = 15;
         this.setPersistenceRequired();
+        // Public opt-in tag: The Backrooms' SpawnGuard never sweeps tagged visitors out of its levels.
+        this.addTag(BackroomsCompat.VISITOR_TAG);
     }
 
     protected static AttributeSupplier.Builder personnelAttributes() {

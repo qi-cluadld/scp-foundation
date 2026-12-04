@@ -38,5 +38,7 @@
   "message.scpfoundation.scan_anomalies": "Anomalies within %s blocks: %s",
   "message.scpfoundation.scan_clear": "No anomalies in range.",
   "message.scpfoundation.scan_in_backrooms": "WARNING: you are standing inside the Backrooms.",
-  "message.scpfoundation.pod_opened": "A containment pod has opened."
+  "message.scpfoundation.pod_opened": "A containment pod has opened.",
+  "message.scpfoundation.squad_standby": "Squad standing by: it will follow you into the Backrooms.",
+  "message.scpfoundation.squad_reinforce": "Squad lost across the rift; Epsilon-11 reinforcements deployed."
 }
