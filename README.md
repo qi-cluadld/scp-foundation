@@ -5,6 +5,11 @@ Minecraft **1.20.1 Forge** 模组：基金会在地表之下建造收容区，�
 
 > Secure. Contain. Protect.
 
+- 源码 / 问题反馈：[GitHub](https://github.com/qi-cluadld/scp-foundation)
+- 环境：Minecraft 1.20.1 + Forge 47.x（唯一硬依赖）
+- 可选联动：The Backrooms 1.3.1+（不装也能完整游玩）
+- 发布材料（BBSMC / MC百科 / Modrinth 文案与截图清单）：[docs/publish/](docs/publish/README.md)
+
 ## 是什么
 
 - 主世界会**随机生成收容区**：混凝土地堡 → 竖井 → 地下收容室，玻璃牢笼里躺着

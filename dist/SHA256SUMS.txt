@@ -1,1 +1,1 @@
-SHA256 (scpfoundation-0.1.1.jar) = d06fab45299f3f337bfdbf1ffc988920add3c409de41b6eaccf8de43879124b1
+59a0bf54944e66ca5b711b35e6c1a1591660032f515d9198172051d43d1de53a  scpfoundation-0.1.2.jar

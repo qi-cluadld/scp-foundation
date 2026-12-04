@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — publish metadata
+
+- The issue tracker now points at this repository instead of the sibling Backrooms project.
+- README gained source/feedback links and the exact environment requirements.
+- No gameplay changes; 0.1.1 is the first build that works with The Backrooms 1.3.1.
+
 ## 0.1.1 — the squad survives the Backrooms
 
 - **Fixed**: the dispatched squad vanished the moment it entered a Backrooms level. Cause: The

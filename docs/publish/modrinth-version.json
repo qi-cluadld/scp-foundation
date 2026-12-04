@@ -1,0 +1,12 @@
+{
+  "name": "SCP Foundation 0.1.2",
+  "version_number": "0.1.2",
+  "game_versions": ["1.20.1"],
+  "version_type": "release",
+  "loaders": ["forge"],
+  "featured": true,
+  "status": "listed",
+  "project_id": "scpfoundation",
+  "file_parts": ["file"],
+  "dependencies": []
+}
