@@ -51,7 +51,7 @@ Minecraft **1.20.1 Forge** 模组：基金会在地表之下建造收容站点�
 | SCP-049 | Euclid | Vlam | Warning | 无防护接触致命；薰衣草气味安抚 |
 | SCP-049-2 | Euclid | Dark | Warning | 无记忆、仅基本运动能力，受命时凶暴 |
 | SCP-939 | Keter | Vlam | Danger | 负压 16°C、4 级授权、禁用人声门禁 |
-| SCP-682 | Keter | Ekhi | Critical | 酸液浸泡、25cm 耐酸钢衬里、少于 7 人不得交战 |
+| SCP-682 | Keter | Ekhi | Critical | 酸液浸泡、25cm 耐酸钢衬里、少于 7 人不得交战（档案已入库，实体暂未生成） |
 
 > Keter 是"难收容"，不是"危险"——Wiki 的口径，模组 UI 里也这么写。
 
