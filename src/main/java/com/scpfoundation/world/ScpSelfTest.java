@@ -10,6 +10,7 @@
 package com.scpfoundation.world;
 
 import com.scpfoundation.ScpFoundation;
+import com.scpfoundation.common.anomaly.Anomalies;
 import com.scpfoundation.common.backrooms.BackroomsCompat;
 import com.scpfoundation.common.block.ModBlocks;
 import com.scpfoundation.common.entity.FoundationGuard;
@@ -32,12 +33,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Headless smoke test, active only with {@code -Dscp.selftest=true}: registers every entity,
- * verifies the registries and datapacks, builds one containment site in the overworld, and checks
- * that the Backrooms opt-in tags survive the save/load copy that a dimension change performs.
+ * verifies the registries and datapacks, builds one containment site in the overworld, checks the
+ * ACS dossiers, and confirms that the Backrooms opt-in tags survive the save/load copy that a
+ * dimension change performs.
  */
 public final class ScpSelfTest {
     private int failures;
@@ -50,7 +53,7 @@ public final class ScpSelfTest {
     public void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
 
-        check("all three entity types can be constructed", entitiesCanBeCreated(server));
+        check("every entity type can be constructed", entitiesCanBeCreated(server));
 
         boolean blocks = true;
         for (RegistryObject<Block> block : ModBlocks.BLOCKS.getEntries()) {
@@ -62,11 +65,22 @@ public final class ScpSelfTest {
         check("every block is registered", blocks);
 
         check("every ID card is registered",
-                ModItems.ID_CARD_L1.get() != null && ModItems.ID_CARD_L2.get() != null
-                        && ModItems.ID_CARD_L3.get() != null && ModItems.ID_CARD_L4.get() != null
-                        && ModItems.ID_CARD_L5.get() != null && ModItems.O5_CARD.get() != null
+                ModItems.ID_CARD_L0.get() != null && ModItems.ID_CARD_L1.get() != null
+                        && ModItems.ID_CARD_L2.get() != null && ModItems.ID_CARD_L3.get() != null
+                        && ModItems.ID_CARD_L4.get() != null && ModItems.ID_CARD_L5.get() != null
+                        && ModItems.O5_CARD.get() != null
                         && ModItems.MTF_OPERATIVE_BADGE.get() != null
                         && ModItems.MTF_COMMANDER_BADGE.get() != null);
+
+        check("every anomaly has an ACS dossier",
+                Anomalies.dossier(ModEntities.SCP_173.get()) != null
+                        && Anomalies.dossier(ModEntities.SCP_096.get()) != null
+                        && Anomalies.dossier(ModEntities.SCP_049.get()) != null
+                        && Anomalies.dossier(ModEntities.SCP_049_TWO.get()) != null
+                        && Anomalies.dossier(ModEntities.SCP_939.get()) != null
+                        && Anomalies.dossier(ModEntities.CHAOS_INSURGENCY.get()) == null);
+
+        check("site dossiers are deterministic and well formed", siteDossiersAgree());
 
         check("containment site feature is registered", ForgeRegistries.FEATURES.containsKey(
                 new ResourceLocation(ScpFoundation.MOD_ID, "containment_site")));
@@ -106,6 +120,8 @@ public final class ScpSelfTest {
             check("supply chest generated with a block entity",
                     overworld.getBlockEntity(new BlockPos(centre.getX() - 4, surface - 7,
                             centre.getZ() + 4)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity);
+            check("site pod releases the dossier's anomaly",
+                    releaseMatchesDossier(overworld, centre));
         } else {
             check("containment site feature places in the overworld", false);
         }
@@ -114,6 +130,29 @@ public final class ScpSelfTest {
                 dispatchTagsSurviveCopy(overworld));
 
         finish(server);
+    }
+
+    /** The site name, sector and stored object must not change between two reads. */
+    private boolean siteDossiersAgree() {
+        BlockPos probe = new BlockPos(1234, 64, -5678);
+        SiteDossier first = SiteDossier.of(probe);
+        SiteDossier second = SiteDossier.of(probe);
+        return first.designation().equals(second.designation())
+                && first.sector() == second.sector()
+                && first.contained().id().equals(second.contained().id())
+                && first.designation().startsWith("Site-")
+                && first.sector() >= 1 && first.sector() <= 12
+                && first.accessLevel() >= 3;
+    }
+
+    /** Releases the pod's contents next to the pod and checks they are the anomaly from the file. */
+    private boolean releaseMatchesDossier(ServerLevel level, BlockPos centre) {
+        SiteDossier site = SiteDossier.of(centre);
+        BlockPos pod = new BlockPos(centre.getX(), centre.getY() - 7, centre.getZ());
+        List<Entity> released = site.release(level, pod.above());
+        boolean ok = !released.isEmpty() && ModEntities.isScp(released.get(0).getType());
+        released.forEach(Entity::discard);
+        return ok;
     }
 
     /**
@@ -146,7 +185,9 @@ public final class ScpSelfTest {
         boolean entities = true;
         for (EntityType<?> type : new EntityType<?>[]{
                 ModEntities.FOUNDATION_GUARD.get(), ModEntities.MTF_OPERATIVE.get(),
-                ModEntities.SCP_173.get()}) {
+                ModEntities.SCP_173.get(), ModEntities.SCP_096.get(), ModEntities.SCP_049.get(),
+                ModEntities.SCP_049_TWO.get(), ModEntities.SCP_939.get(),
+                ModEntities.CHAOS_INSURGENCY.get()}) {
             try {
                 Entity created = type.create(server.overworld());
                 if (created == null) {
@@ -191,7 +232,7 @@ public final class ScpSelfTest {
 
     private void finish(MinecraftServer server) {
         if (this.failures == 0) {
-            ScpFoundation.LOGGER.info("SELFTEST OK: registry, datapacks, containment site and dispatch tags verified");
+            ScpFoundation.LOGGER.info("SELFTEST OK: registry, datapacks, containment site, ACS dossiers and dispatch tags verified");
         } else {
             ScpFoundation.LOGGER.error("SELFTEST FAIL: {} checks failed", this.failures);
         }

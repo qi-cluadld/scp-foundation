@@ -78,6 +78,10 @@ public final class ScpCommands {
         if (placed) {
             source.sendSuccess(() -> Component.translatable("message.scpfoundation.site_built",
                     origin.toShortString()), true);
+            Player player = source.getPlayer();
+            if (player != null) {
+                SiteReport.show(player, level, origin);
+            }
         } else {
             source.sendFailure(Component.literal(
                     "[SCP] Site placement refused (water, steep terrain, or out of bounds)."));

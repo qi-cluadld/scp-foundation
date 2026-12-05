@@ -9,6 +9,7 @@
 
 package com.scpfoundation.common.item;
 
+import com.scpfoundation.common.faction.Clearance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -21,7 +22,8 @@ import java.util.List;
 
 /**
  * A Foundation ID card. The clearance level decides who salutes you, which doors the terminal
- * trusts, and how the anomalies treat you when they read the badge.
+ * trusts, and how the anomalies treat you when they read the badge. The tooltip uses the
+ * Foundation's own clearance names, e.g. {@code Level 3 · Secret}.
  */
 public class IdCardItem extends Item {
     private final int clearance;
@@ -38,7 +40,8 @@ public class IdCardItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                 TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.scpfoundation.clearance", this.clearance)
+        tooltip.add(Component.translatable("tooltip.scpfoundation.clearance",
+                Component.translatable(Clearance.labelKey(this.clearance)))
                 .withStyle(ChatFormatting.GRAY));
     }
 }

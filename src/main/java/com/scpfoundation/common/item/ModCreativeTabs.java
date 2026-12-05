@@ -26,6 +26,7 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.scpfoundation"))
                     .icon(() -> new ItemStack(ModItems.MTF_COMMANDER_BADGE.get()))
                     .displayItems((params, output) -> {
+                        output.accept(ModItems.ID_CARD_L0.get());
                         output.accept(ModItems.ID_CARD_L1.get());
                         output.accept(ModItems.ID_CARD_L2.get());
                         output.accept(ModItems.ID_CARD_L3.get());
@@ -38,6 +39,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.FOUNDATION_GUARD_SPAWN_EGG.get());
                         output.accept(ModItems.MTF_OPERATIVE_SPAWN_EGG.get());
                         output.accept(ModItems.SCP_173_SPAWN_EGG.get());
+                        output.accept(ModItems.SCP_096_SPAWN_EGG.get());
+                        output.accept(ModItems.SCP_049_SPAWN_EGG.get());
+                        output.accept(ModItems.SCP_939_SPAWN_EGG.get());
+                        output.accept(ModItems.CHAOS_INSURGENCY_SPAWN_EGG.get());
                         output.accept(ModItems.FOUNDATION_WALL.get());
                         output.accept(ModItems.FOUNDATION_FLOOR.get());
                         output.accept(ModItems.HAZARD_STRIPE.get());

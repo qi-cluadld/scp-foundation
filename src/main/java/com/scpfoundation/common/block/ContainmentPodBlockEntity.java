@@ -10,22 +10,26 @@
 package com.scpfoundation.common.block;
 
 import com.scpfoundation.ScpFoundation;
-import com.scpfoundation.common.entity.ModEntities;
-import com.scpfoundation.common.entity.Scp173;
+import com.scpfoundation.common.faction.BreachAlert;
+import com.scpfoundation.world.SiteDossier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+
 /**
- * The pod watches for the first warm body that comes close. It does not care whether that body
- * carries a Level 3 card.
+ * The pod watches for the first warm body that comes close. What is inside is decided by the
+ * site's dossier, so different Site-19s hold different objects. Opening one is a containment
+ * breach and the whole site hears about it.
  */
 public class ContainmentPodBlockEntity extends BlockEntity {
     private static final double TRIGGER_RADIUS = 12.0D;
@@ -52,19 +56,15 @@ public class ContainmentPodBlockEntity extends BlockEntity {
         pod.opened = true;
         pod.setChanged();
 
-        Scp173 anomaly = ModEntities.SCP_173.get().create(serverLevel);
-        if (anomaly != null) {
-            BlockPos spawnPos = findSpawnPos(level, pos);
-            anomaly.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
-                    serverLevel.random.nextFloat() * 360.0F, 0.0F);
-            anomaly.setPersistenceRequired();
-            serverLevel.addFreshEntity(anomaly);
-        } else {
-            ScpFoundation.LOGGER.error("Could not release SCP-173 at {}", pos);
+        SiteDossier site = SiteDossier.of(pos);
+        List<Entity> released = site.release(serverLevel, findSpawnPos(level, pos));
+        if (released.isEmpty()) {
+            ScpFoundation.LOGGER.error("Could not release {} at {}", site.contained().id(), pos);
         }
 
         serverLevel.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
         player.displayClientMessage(Component.translatable("message.scpfoundation.pod_opened"), true);
+        BreachAlert.onBreach(serverLevel, pos, site);
     }
 
     /** Prefer a free neighbouring cell (the cage interior), fall back to standing on the pod. */

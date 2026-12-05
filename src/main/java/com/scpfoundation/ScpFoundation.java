@@ -58,6 +58,7 @@ public final class ScpFoundation {
 
         MinecraftForge.EVENT_BUS.addListener(ScpCommands::register);
         MinecraftForge.EVENT_BUS.register(new com.scpfoundation.common.faction.BreachEvents());
+        MinecraftForge.EVENT_BUS.register(new com.scpfoundation.common.anomaly.Mimicry());
         if (ScpSelfTest.enabled()) {
             MinecraftForge.EVENT_BUS.register(new ScpSelfTest());
             LOGGER.info("SCP Foundation self-test armed.");

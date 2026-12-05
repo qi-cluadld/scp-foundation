@@ -9,6 +9,8 @@
 
 package com.scpfoundation.common.block;
 
+import com.scpfoundation.common.faction.Dispatch;
+import com.scpfoundation.world.SiteReport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,11 +19,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import com.scpfoundation.common.faction.Dispatch;
 
 /**
- * The command terminal inside every containment site. Use it with a Level 4+ card to send a
- * containment team out; the team is smart enough to walk into the Backrooms when one exists.
+ * The command terminal inside every containment site. It prints the facility dossier first, then
+ * a Level 4+ card can send a containment team out; the team is smart enough to walk into the
+ * Backrooms when one exists.
  */
 public class FoundationTerminalBlock extends Block {
     public FoundationTerminalBlock(Properties properties) {
@@ -32,6 +34,7 @@ public class FoundationTerminalBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
+            SiteReport.show(player, level, pos);
             Dispatch.handleTerminal(player, level, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

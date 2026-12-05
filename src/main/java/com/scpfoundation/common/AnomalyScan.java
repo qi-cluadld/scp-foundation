@@ -9,6 +9,8 @@
 
 package com.scpfoundation.common;
 
+import com.scpfoundation.common.anomaly.Anomalies;
+import com.scpfoundation.common.anomaly.AnomalyDossier;
 import com.scpfoundation.common.backrooms.BackroomsCompat;
 import com.scpfoundation.common.entity.ModEntities;
 import com.scpfoundation.common.faction.Clearance;
@@ -36,7 +38,8 @@ public final class AnomalyScan {
             dimension += " (+" + BackroomsCompat.countLevels(level.getServer()) + " backrooms levels)";
         }
         player.sendSystemMessage(Component.translatable("message.scpfoundation.scan_dimension", dimension));
-        player.sendSystemMessage(Component.translatable("message.scpfoundation.scan_clearance", Clearance.of(player)));
+        player.sendSystemMessage(Component.translatable("message.scpfoundation.scan_clearance",
+                Component.translatable(Clearance.labelKey(Clearance.of(player)))));
 
         List<Entity> anomalies = level.getEntitiesOfClass(Entity.class,
                 player.getBoundingBox().inflate(24.0D),
@@ -46,6 +49,14 @@ public final class AnomalyScan {
         } else {
             player.sendSystemMessage(Component.translatable("message.scpfoundation.scan_anomalies",
                     "24", Integer.toString(anomalies.size())).withStyle(ChatFormatting.YELLOW));
+            for (Entity anomaly : anomalies) {
+                AnomalyDossier dossier = Anomalies.dossier(anomaly.getType());
+                if (dossier == null) {
+                    continue;
+                }
+                player.sendSystemMessage(Component.literal("  · " + dossier.acs())
+                        .withStyle(dossier.containment().color()));
+            }
         }
 
         if (BackroomsCompat.isBackrooms(level)) {

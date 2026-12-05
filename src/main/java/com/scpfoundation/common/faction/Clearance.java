@@ -9,12 +9,6 @@
 
 package com.scpfoundation.common.faction;
 
-import com.scpfoundation.common.item.IdCardItem;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.List;
-
 /**
  * Reads the operator's clearance out of their pockets. Carrying a card is enough: the Foundation
  * does not check whether the photo on it is actually you.
@@ -28,20 +22,29 @@ public final class Clearance {
     public static final int DISPATCH = 4;
     public static final int O5 = 6;
 
-    public static int of(Player player) {
+    public static int of(net.minecraft.world.entity.player.Player player) {
         int best = bestOf(player.getInventory().items);
         best = Math.max(best, bestOf(player.getInventory().offhand));
         return best;
     }
 
-    private static int bestOf(List<ItemStack> stacks) {
+    private static int bestOf(java.util.List<net.minecraft.world.item.ItemStack> stacks) {
         int best = 0;
-        for (ItemStack stack : stacks) {
-            if (!stack.isEmpty() && stack.getItem() instanceof IdCardItem card) {
+        for (net.minecraft.world.item.ItemStack stack : stacks) {
+            if (!stack.isEmpty() && stack.getItem() instanceof com.scpfoundation.common.item.IdCardItem card) {
                 best = Math.max(best, card.clearance());
             }
         }
         return best;
+    }
+
+    /**
+     * The Wiki's official name for a clearance level: Level 0 "For Official Use Only" through
+     * Level 5 "Thaumiel", with the O5 Council above all of them.
+     */
+    public static String labelKey(int level) {
+        int clamped = Math.max(0, Math.min(O5, level));
+        return "scpfoundation.clearance." + clamped;
     }
 
     private Clearance() {

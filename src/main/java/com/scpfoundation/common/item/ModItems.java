@@ -35,6 +35,7 @@ public final class ModItems {
     public static final RegistryObject<Item> CONTAINMENT_POD = block("containment_pod", ModBlocks.CONTAINMENT_POD);
 
     // --- ID cards ----------------------------------------------------------
+    public static final RegistryObject<Item> ID_CARD_L0 = card("id_card_l0", 0, Rarity.COMMON);
     public static final RegistryObject<Item> ID_CARD_L1 = card("id_card_l1", 1, Rarity.COMMON);
     public static final RegistryObject<Item> ID_CARD_L2 = card("id_card_l2", 2, Rarity.COMMON);
     public static final RegistryObject<Item> ID_CARD_L3 = card("id_card_l3", 3, Rarity.UNCOMMON);
@@ -55,6 +56,14 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.MTF_OPERATIVE, 0x1A1A1A, 0xE07B00, new Item.Properties()));
     public static final RegistryObject<Item> SCP_173_SPAWN_EGG = ITEMS.register("scp_173_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.SCP_173, 0x8A8A82, 0x5C3A1E, new Item.Properties()));
+    public static final RegistryObject<Item> SCP_096_SPAWN_EGG = ITEMS.register("scp_096_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SCP_096, 0xE8E4DC, 0x555555, new Item.Properties()));
+    public static final RegistryObject<Item> SCP_049_SPAWN_EGG = ITEMS.register("scp_049_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SCP_049, 0x1C1C1C, 0xD9CDB0, new Item.Properties()));
+    public static final RegistryObject<Item> SCP_939_SPAWN_EGG = ITEMS.register("scp_939_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SCP_939, 0x7A2B2B, 0xC24B4B, new Item.Properties()));
+    public static final RegistryObject<Item> CHAOS_INSURGENCY_SPAWN_EGG = ITEMS.register("chaos_insurgency_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.CHAOS_INSURGENCY, 0x2B2B2B, 0x8B1A1A, new Item.Properties()));
 
     private static RegistryObject<Item> block(String name, RegistryObject<? extends Block> block) {
         return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
